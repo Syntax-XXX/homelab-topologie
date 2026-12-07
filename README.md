@@ -120,7 +120,16 @@ curl -X POST http://topologie:8080/api/metrics -H "Authorization: Bearer $TOKEN"
 URL=http://topologie:8080 TOKEN=… LINK=switch--server-1 IFACE=eth0 DEVICE=server-1 ./examples/push-metrics.sh
 ```
 
+- **Proxmox VE:** [`examples/proxmox-feed.py`](examples/proxmox-feed.py) runs on any Proxmox node and feeds the whole
+  cluster: every node and VM/LXC with CPU, RAM, disk, a status colour (stopped guests that should run turn red)
+  and traffic. With `MOVE_FIX=1` the map follows live migrations. Settings are in the file's header.
+
 Any other source works the same way as long as it sends this JSON: SNMP from the switch, the Proxmox API or Prometheus.
+
+## Kiosk / screensaver mode
+
+Add to the URL: `?kiosk` (dark, no header or buttons), `&spin` (turns slowly), `&open` (unfolds the rack after 2.5 s).
+Example for a wall screen or screensaver: `http://topologie:8080/?kiosk&spin&open`
 
 ## API
 

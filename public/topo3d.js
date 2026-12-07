@@ -33,6 +33,7 @@ export function start(stage, hooks) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 5, 9000);
   const controls = new OrbitControls(camera, cvs);
+  const SP = new URLSearchParams(location.search);   // ?spin = turn slowly, ?open = unfold the rack after 2.5 s (for kiosk mode)
   Object.assign(controls, { enableDamping: true, dampingFactor: .085, minDistance: 70, maxDistance: 2300, maxPolarAngle: Math.PI * .47, minPolarAngle: .12,
     screenSpacePanning: false, rotateSpeed: .7, zoomSpeed: 1.1, panSpeed: .9 });
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
@@ -336,7 +337,7 @@ export function start(stage, hooks) {
   // engerer der beiden Blickwinkel zählt (Hochformat am Handy!)
   const halfFov = () => { const v = THREE.MathUtils.degToRad(camera.fov) / 2; return Math.min(v, Math.atan(Math.tan(v) * camera.aspect)); };
   function fitRack(ms = 700) {
-    if (!R) return; const d = Math.min(controls.maxDistance, R.size / Math.sin(halfFov()) * .8);
+    if (!R) return; const d = Math.min(controls.maxDistance, R.size / Math.sin(halfFov()) * 1.0);   // was .8: the top of the rack was cut off under the header
     fly(R.center.clone(), R.center.clone().add(new THREE.Vector3(.55, .42, 1).normalize().multiplyScalar(d)), ms);
   }
   function fitAll(ms) { fitCore(ms); }
@@ -344,7 +345,7 @@ export function start(stage, hooks) {
   function fitCore(ms) {
     const bb = bounds(); if (bb.isEmpty()) return;
     const c = bb.getCenter(new THREE.Vector3()), r = Math.max(200, bb.getSize(new THREE.Vector3()).length() / 2);
-    const dist = Math.min(controls.maxDistance, r / Math.sin(halfFov()) * .8);
+    const dist = Math.min(controls.maxDistance, r / Math.sin(halfFov()) * .92);   // was .8: same, a little more room
     const dir = new THREE.Vector3(.62, .72, .95).normalize();
     fly(c, c.clone().add(dir.multiplyScalar(dist)), ms);
   }
@@ -440,7 +441,7 @@ export function start(stage, hooks) {
     const k = M.N.map(n => `${n.id}:${n.kind}:${n.box.x},${n.box.y},${n.box.z || 0},${n.box.w},${n.box.d},${n.box.h}:${n.disks?.length ?? ''}`).join('|') + '#' + M.E.map(e => `${e.f}>${e.t}:${e.port || ''}`).join('|');
     if (k !== key) { key = k; build(M); }
     apply(M, sel);
-    if (first) { first = false; size(); pose(); fitRack(0); }
+    if (first) { first = false; size(); pose(); fitRack(0); if (SP.has("spin")) Object.assign(controls, { autoRotate: true, autoRotateSpeed: .45 }); if (SP.has("open")) setTimeout(() => setExploded(true), 2500); }
   }
   return {
     update, focus, zoom, fit: () => fit(true), rack: on => setExploded(!on), get exploded() { return exploded; },
