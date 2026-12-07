@@ -138,6 +138,10 @@
   .ctl #rk { display: none; width: auto; padding: 0 12px; } .is3d .ctl #rk { display: block; }
   .is3d .legend { display: none; }
 </style>
+<script>/* ?kiosk = screensaver / wall-display mode: dark theme, no header, no buttons (Esc tells a parent frame to close) */
+if (new URLSearchParams(location.search).has("kiosk")) { document.documentElement.dataset.theme = "dark"; addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("topologie-kiosk-close", "*"); });
+  const st = document.createElement("style"); st.textContent = ".topbar,#chips,.chips,.stats,.ctl,.controls,#hud,.hud,button{display:none!important}"; document.head.appendChild(st); }
+</script>
 </head>
 <body>
   <div class="main">
